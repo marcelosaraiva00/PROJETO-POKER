@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Probabilidades - Poker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🃏 Calculadora de Probabilidades - Poker</h1>
+            <p>Calcule suas chances de vencer a mão</p>
+        </header>
+
+        <div class="main-content">
+            <div class="setup-panel">
+                <h2>Configuração da Mesa</h2>
+                
+                <div class="form-group">
+                    <label for="playerPosition">Sua Posição na Mesa:</label>
+                    <select id="playerPosition">
+                        <option value="">Selecione sua posição</option>
+                        <option value="BTN">🎯 Button (Dealer)</option>
+                        <option value="SB">Small Blind (SB)</option>
+                        <option value="BB">Big Blind (BB)</option>
+                        <option value="UTG">Under the Gun (UTG)</option>
+                        <option value="UTG+1">UTG+1</option>
+                        <option value="UTG+2">UTG+2</option>
+                        <option value="MP">Middle Position (MP)</option>
+                        <option value="MP+1">MP+1</option>
+                        <option value="HJ">Hijack (HJ)</option>
+                        <option value="CO">Cutoff (CO)</option>
+                    </select>
+                    <small style="display: block; margin-top: 5px; opacity: 0.8;">
+                        💡 A posição é relativa ao Button. Selecione sua posição baseado na ação pré-flop.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="numPlayers">Número de Jogadores na Mesa:</label>
+                    <input type="number" id="numPlayers" min="2" max="9" value="2">
+                </div>
+
+                <div class="form-group">
+                    <label for="gameMode">Modo de Jogo:</label>
+                    <select id="gameMode">
+                        <option value="moderado" selected>Moderado (GTO Padrão)</option>
+                        <option value="conservador">Conservador (Ranges Apertados)</option>
+                        <option value="agressivo">Agressivo (Ranges Soltos)</option>
+                    </select>
+                    <small style="display: block; margin-top: 5px; opacity: 0.8;">
+                        💡 Escolha seu estilo de jogo. Isso ajustará os ranges de abertura.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Suas Cartas (Hold'em):</label>
+                    <div class="cards-input">
+                        <select id="card1Suit" class="suit-select">
+                            <option value="">Naipe</option>
+                            <option value="♠">♠ Espadas</option>
+                            <option value="♥">♥ Copas</option>
+                            <option value="♦">♦ Ouros</option>
+                            <option value="♣">♣ Paus</option>
+                        </select>
+                        <select id="card1Rank" class="rank-select">
+                            <option value="">Valor</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                            <option value="J">J</option>
+                            <option value="Q">Q</option>
+                            <option value="K">K</option>
+                            <option value="A">A</option>
+                        </select>
+                        <span class="card-display" id="card1Display">?</span>
+                    </div>
+                    <div class="cards-input">
+                        <select id="card2Suit" class="suit-select">
+                            <option value="">Naipe</option>
+                            <option value="♠">♠ Espadas</option>
+                            <option value="♥">♥ Copas</option>
+                            <option value="♦">♦ Ouros</option>
+                            <option value="♣">♣ Paus</option>
+                        </select>
+                        <select id="card2Rank" class="rank-select">
+                            <option value="">Valor</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                            <option value="J">J</option>
+                            <option value="Q">Q</option>
+                            <option value="K">K</option>
+                            <option value="A">A</option>
+                        </select>
+                        <span class="card-display" id="card2Display">?</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Cartas Comunitárias (Flop/Turn/River):</label>
+                    <div class="community-cards">
+                        <div class="card-slot" id="flop1">
+                            <select class="card-select" data-card="flop1">
+                                <option value="">Carta 1</option>
+                            </select>
+                        </div>
+                        <div class="card-slot" id="flop2">
+                            <select class="card-select" data-card="flop2">
+                                <option value="">Carta 2</option>
+                            </select>
+                        </div>
+                        <div class="card-slot" id="flop3">
+                            <select class="card-select" data-card="flop3">
+                                <option value="">Carta 3</option>
+                            </select>
+                        </div>
+                        <div class="card-slot" id="turn">
+                            <select class="card-select" data-card="turn">
+                                <option value="">Turn</option>
+                            </select>
+                        </div>
+                        <div class="card-slot" id="river">
+                            <select class="card-select" data-card="river">
+                                <option value="">River</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="current-hand-panel" id="currentHandPanel" style="display: none;">
+                    <h3>Sua Mão Atual</h3>
+                    <div class="hand-info">
+                        <div class="hand-type">
+                            <span class="hand-label">Tipo de Mão:</span>
+                            <span class="hand-value" id="currentHandType">-</span>
+                        </div>
+                        <div class="hand-cards" id="currentHandCards">
+                            <!-- Cartas da mão serão exibidas aqui -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="opening-range-panel" id="openingRangePanel" style="display: none;">
+                    <h3>📊 Tabela de Range de Abertura (GTO)</h3>
+                    <div class="range-info">
+                        <div class="range-status" id="rangeStatus">
+                            <!-- Status será exibido aqui -->
+                        </div>
+                        <div class="range-details" id="rangeDetails">
+                            <!-- Detalhes do range serão exibidos aqui -->
+                        </div>
+                        <div class="range-table-container" id="rangeTableContainer">
+                            <!-- Tabela de range será gerada aqui -->
+                        </div>
+                        <div class="range-legend">
+                            <div class="legend-item">
+                                <span class="legend-color range-in"></span>
+                                <span>No Range (Abrir)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color range-out"></span>
+                                <span>Fora do Range (Não Abrir)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color range-current"></span>
+                                <span>Sua Mão Atual</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="calculateBtn" class="btn-primary">Calcular Probabilidades</button>
+            </div>
+
+            <div class="table-container">
+                <h2>Mesa de Poker</h2>
+                <div class="poker-table" id="pokerTable">
+                    <!-- Lugares serão gerados dinamicamente -->
+                </div>
+            </div>
+
+            <div class="results-panel" id="resultsPanel" style="display: none;">
+                <h2>Resultados</h2>
+                <div class="probability-display">
+                    <div class="prob-item">
+                        <span class="prob-label">Probabilidade de Vencer:</span>
+                        <span class="prob-value" id="winProb">0%</span>
+                    </div>
+                    <div class="prob-item">
+                        <span class="prob-label">Probabilidade de Empate:</span>
+                        <span class="prob-value" id="tieProb">0%</span>
+                    </div>
+                    <div class="prob-item">
+                        <span class="prob-label">Sua Melhor Mão:</span>
+                        <span class="prob-value" id="bestHand">-</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="winProgressBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="poker-engine.js"></script>
+    <script src="opening-ranges.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
