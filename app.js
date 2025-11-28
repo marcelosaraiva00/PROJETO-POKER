@@ -4,56 +4,132 @@ const pokerEngine = new PokerEngine();
 let openingRanges = new OpeningRanges('moderado');
 
 // Mapeamento de posições de poker
+// Ordem visual na mesa (sentido horário a partir do Button): BTN -> SB -> BB -> UTG -> UTG+1 -> UTG+2 -> MP -> MP+1 -> HJ -> CO
+// O CO sempre vem antes do Button (é sempre o último assento antes de voltar ao Button)
 const POSITION_ORDER = ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'UTG+2', 'MP', 'MP+1', 'HJ', 'CO'];
 
 // Mapeia posição de poker para número de assento baseado no número de jogadores
+// Ordem visual na mesa (sentido horário): BTN(1) -> SB(2) -> BB(3) -> UTG -> ... -> CO (sempre o último assento antes do Button)
+// O CO sempre existe e sempre vem antes do Button (último assento)
 function getSeatNumberFromPosition(position, numPlayers) {
     if (!position || numPlayers < 2) return null;
     
-    // O Button sempre está no assento 1
-    // Ordem: BTN (1), SB (2), BB (3), UTG (4), UTG+1 (5), etc.
-    const positionIndex = POSITION_ORDER.indexOf(position);
-    if (positionIndex === -1) return null;
-    
-    // Se for Button, retorna 1
+    // BTN sempre está no assento 1
     if (position === 'BTN') return 1;
     
-    // Calcula o número do assento: BTN=1, SB=2, BB=3, UTG=4, etc.
-    let seatNum = 1 + positionIndex;
-    
-    // Se a posição não existe para esse número de jogadores, retorna null
-    if (seatNum > numPlayers) {
+    // Para 2 jogadores: apenas SB e BB (sem Button, sem CO)
+    if (numPlayers === 2) {
+        if (position === 'SB') return 1;
+        if (position === 'BB') return 2;
         return null;
     }
     
-    return seatNum;
+    // BB sempre está no assento 3 quando há 3+ jogadores
+    if (position === 'BB') return 3;
+    
+    // SB sempre está no assento 2 quando há 3+ jogadores
+    if (position === 'SB') return 2;
+    
+    // CO sempre está no último assento (antes do Button) quando há 4+ jogadores
+    if (position === 'CO') {
+        if (numPlayers >= 4) return numPlayers;
+        return null; // CO só existe com 4+ jogadores
+    }
+    
+    // Ajusta posições baseado no número de jogadores
+    // Com 3 jogadores: BTN(1), SB(2), BB(3)
+    // Com 4 jogadores: BTN(1), SB(2), BB(3), CO(4)
+    // Com 5 jogadores: BTN(1), SB(2), BB(3), UTG(4), CO(5)
+    // Com 6 jogadores: BTN(1), SB(2), BB(3), UTG(4), UTG+1(5), CO(6)
+    // Com 7 jogadores: BTN(1), SB(2), BB(3), UTG(4), UTG+1(5), UTG+2(6), CO(7)
+    // Com 8 jogadores: BTN(1), SB(2), BB(3), UTG(4), UTG+1(5), UTG+2(6), MP(7), CO(8)
+    // Com 9 jogadores: BTN(1), SB(2), BB(3), UTG(4), UTG+1(5), UTG+2(6), MP(7), HJ(8), CO(9)
+    
+    if (numPlayers === 3) {
+        // BTN, SB, BB
+        return null; // Apenas BTN, SB e BB já foram tratados acima
+    } else if (numPlayers === 4) {
+        // BTN, SB, BB, CO
+        return null; // Todas as posições já foram tratadas acima
+    } else if (numPlayers === 5) {
+        // BTN, SB, BB, UTG, CO
+        if (position === 'UTG') return 4;
+        return null;
+    } else if (numPlayers === 6) {
+        // BTN, SB, BB, UTG, UTG+1, CO
+        const map6 = { 'UTG': 4, 'UTG+1': 5 };
+        return map6[position] || null;
+    } else if (numPlayers === 7) {
+        // BTN, SB, BB, UTG, UTG+1, UTG+2, CO
+        const map7 = { 'UTG': 4, 'UTG+1': 5, 'UTG+2': 6 };
+        return map7[position] || null;
+    } else if (numPlayers === 8) {
+        // BTN, SB, BB, UTG, UTG+1, UTG+2, MP, CO
+        const map8 = { 'UTG': 4, 'UTG+1': 5, 'UTG+2': 6, 'MP': 7 };
+        return map8[position] || null;
+    } else if (numPlayers === 9) {
+        // BTN, SB, BB, UTG, UTG+1, UTG+2, MP, HJ, CO
+        const map9 = { 'UTG': 4, 'UTG+1': 5, 'UTG+2': 6, 'MP': 7, 'HJ': 8 };
+        return map9[position] || null;
+    }
+    
+    return null;
 }
 
 // Obtém o nome da posição baseado no número do assento e número de jogadores
+// CO sempre está no último assento (antes do Button)
 function getPositionNameFromSeat(seatNum, numPlayers) {
     if (seatNum < 1 || seatNum > numPlayers) return '';
     
     // BTN está sempre no assento 1
     if (seatNum === 1) return 'BTN';
     
-    // Calcula o offset do Button (SB=1, BB=2, UTG=3, etc.)
-    const offset = seatNum - 1;
-    
-    // Retorna o nome da posição se existir na lista
-    if (offset < POSITION_ORDER.length) {
-        return POSITION_ORDER[offset];
+    // Para 2 jogadores: apenas SB e BB (sem Button, sem CO)
+    if (numPlayers === 2) {
+        if (seatNum === 1) return 'SB';
+        if (seatNum === 2) return 'BB';
+        return '';
     }
     
-    // Se houver mais jogadores que posições nomeadas, usa numeração genérica
-    return `Pos ${seatNum}`;
+    // CO sempre está no último assento (antes do Button) quando há 4+ jogadores
+    if (seatNum === numPlayers && numPlayers >= 4) return 'CO';
+    
+    // Mapeamento baseado no número de jogadores
+    if (numPlayers === 9) {
+        const map9 = { 2: 'SB', 3: 'BB', 4: 'UTG', 5: 'UTG+1', 6: 'UTG+2', 7: 'MP', 8: 'HJ', 9: 'CO' };
+        return map9[seatNum] || '';
+    } else if (numPlayers === 8) {
+        const map8 = { 2: 'SB', 3: 'BB', 4: 'UTG', 5: 'UTG+1', 6: 'UTG+2', 7: 'MP', 8: 'CO' };
+        return map8[seatNum] || '';
+    } else if (numPlayers === 7) {
+        const map7 = { 2: 'SB', 3: 'BB', 4: 'UTG', 5: 'UTG+1', 6: 'UTG+2', 7: 'CO' };
+        return map7[seatNum] || '';
+    } else if (numPlayers === 6) {
+        const map6 = { 2: 'SB', 3: 'BB', 4: 'UTG', 5: 'UTG+1', 6: 'CO' };
+        return map6[seatNum] || '';
+    } else if (numPlayers === 5) {
+        const map5 = { 2: 'SB', 3: 'BB', 4: 'UTG', 5: 'CO' };
+        return map5[seatNum] || '';
+    } else if (numPlayers === 4) {
+        const map4 = { 2: 'SB', 3: 'BB', 4: 'CO' };
+        return map4[seatNum] || '';
+    } else if (numPlayers === 3) {
+        const map3 = { 2: 'SB', 3: 'BB' };
+        // Com 3 jogadores: BTN, SB, BB (CO não aparece, apenas com 4+)
+        return map3[seatNum] || '';
+    }
+    
+    return '';
 }
 
 // Inicialização
 document.addEventListener('DOMContentLoaded', () => {
     initializeTable();
     initializeCardSelects();
+    initializeHeadToHeadSelects();
     updatePositionOptions();
     setupEventListeners();
+    setupHeadToHeadListeners();
     // Atualiza mão atual e range após um pequeno delay para garantir que tudo foi carregado
     setTimeout(() => {
         updateCurrentHand();
@@ -67,8 +143,8 @@ function initializeTable() {
     table.innerHTML = '';
 
     // Posições dos assentos em uma mesa circular
-    // Ordem no sentido HORÁRIO (vendo de cima): BTN (topo) -> SB (direita superior) -> BB (direita) -> UTG (direita inferior) -> ...
-    // No poker: BTN -> SB (horário) -> BB (horário) -> UTG (horário) -> UTG+1 (horário) -> ...
+    // Ordem no sentido HORÁRIO (vendo de cima): BTN (topo) -> SB (direita superior) -> BB (direita) -> UTG (direita inferior) -> ... -> CO (esquerda superior, antes do BTN)
+    // No poker: BTN -> SB (horário) -> BB (horário) -> UTG (horário) -> UTG+1 (horário) -> ... -> CO (horário, antes do BTN)
     const seatPositions = [
         { top: '8%', left: '50%', transform: 'translateX(-50%)' },      // 1 - Topo (Button)
         { top: '22%', left: '90%', transform: 'translateX(-50%)' },   // 2 - Direita superior (Small Blind) - sentido horário
@@ -77,8 +153,8 @@ function initializeTable() {
         { top: '92%', left: '75%', transform: 'translateX(-50%)' },    // 5 - Baixo direita (UTG+1) - sentido horário
         { top: '92%', left: '25%', transform: 'translateX(-50%)' },    // 6 - Baixo esquerda (UTG+2/MP) - sentido horário
         { top: '78%', left: '10%', transform: 'translateX(-50%)' },    // 7 - Esquerda inferior (MP+1/HJ) - sentido horário
-        { top: '50%', left: '2%', transform: 'translateX(-50%)' },     // 8 - Esquerda (CO) - sentido horário
-        { top: '22%', left: '10%', transform: 'translateX(-50%)' }     // 9 - Esquerda superior (extra) - sentido horário
+        { top: '50%', left: '2%', transform: 'translateX(-50%)' },     // 8 - Esquerda (posição extra para 8 jogadores)
+        { top: '22%', left: '10%', transform: 'translateX(-50%)' }     // 9 - Esquerda superior (CO - Cutoff, antes do Button) - sentido horário
     ];
 
     for (let i = 1; i <= 9; i++) {
@@ -261,12 +337,19 @@ function setupEventListeners() {
 
     // Atualiza display das cartas do jogador
     ['card1', 'card2'].forEach(cardId => {
-        document.getElementById(`${cardId}Suit`).addEventListener('change', () => {
+        const suitSelect = document.getElementById(`${cardId}Suit`);
+        const rankSelect = document.getElementById(`${cardId}Rank`);
+        
+        suitSelect.addEventListener('change', () => {
+            // Quando muda o suit, atualiza opções de rank
+            updateCardOptions();
             updateCardDisplay(cardId);
             updateCurrentHand();
             updateOpeningRange();
         });
-        document.getElementById(`${cardId}Rank`).addEventListener('change', () => {
+        
+        rankSelect.addEventListener('change', () => {
+            updateCardOptions();
             updateCardDisplay(cardId);
             updateCurrentHand();
             updateOpeningRange();
@@ -282,9 +365,20 @@ function setupEventListeners() {
         updateOpeningRange();
         updateSeats();
     });
+    
+    // Atualiza opções quando cartas comunitárias mudam
+    document.querySelectorAll('.card-select').forEach(select => {
+        select.addEventListener('change', () => {
+            updateCommunityCardOptions();
+            updateCurrentHand();
+        });
+    });
 
     // Botão de calcular
     document.getElementById('calculateBtn').addEventListener('click', calculateProbabilities);
+    
+    // Inicializa opções das cartas
+    updateCardOptions();
 }
 
 // Atualiza display de uma carta
@@ -300,6 +394,121 @@ function updateCardDisplay(cardId) {
         display.textContent = '?';
         display.style.color = '#fff';
     }
+}
+
+// Atualiza opções das cartas removendo cartas já selecionadas
+function updateCardOptions() {
+    // Obtém cartas já selecionadas
+    const card1Suit = document.getElementById('card1Suit').value;
+    const card1Rank = document.getElementById('card1Rank').value;
+    const card2Suit = document.getElementById('card2Suit').value;
+    const card2Rank = document.getElementById('card2Rank').value;
+    
+    // Atualiza opções da segunda carta baseado na primeira
+    updateCardSelectOptions('card2', card1Suit, card1Rank);
+    
+    // Atualiza opções da primeira carta baseado na segunda
+    updateCardSelectOptions('card1', card2Suit, card2Rank);
+    
+    // Atualiza opções das cartas comunitárias
+    updateCommunityCardOptions();
+}
+
+// Atualiza opções de um select de carta do jogador
+function updateCardSelectOptions(cardId, excludeSuit, excludeRank) {
+    const suitSelect = document.getElementById(`${cardId}Suit`);
+    const rankSelect = document.getElementById(`${cardId}Rank`);
+    
+    // Se não há carta excluída, todas as opções estão disponíveis
+    if (!excludeSuit || !excludeRank) {
+        return;
+    }
+    
+    // Salva valores atuais
+    const currentSuit = suitSelect.value;
+    const currentRank = rankSelect.value;
+    
+    // Se a carta atual é a excluída, limpa a seleção
+    if (currentSuit === excludeSuit && currentRank === excludeRank) {
+        rankSelect.value = '';
+        updateCardDisplay(cardId);
+    }
+    
+    // Atualiza opções do rank quando um suit é selecionado
+    if (suitSelect.value) {
+        const selectedSuit = suitSelect.value;
+        const currentRankValue = rankSelect.value;
+        
+        // Limpa e recria opções de rank
+        rankSelect.innerHTML = '<option value="">Valor</option>';
+        
+        pokerEngine.ranks.forEach(rank => {
+            // Se esta combinação é a carta excluída, não adiciona
+            if (selectedSuit === excludeSuit && rank === excludeRank) {
+                return;
+            }
+            
+            const option = document.createElement('option');
+            option.value = rank;
+            option.textContent = rank;
+            rankSelect.appendChild(option);
+        });
+        
+        // Restaura valor se ainda for válido
+        if (currentRankValue && !(selectedSuit === excludeSuit && currentRankValue === excludeRank)) {
+            rankSelect.value = currentRankValue;
+        } else if (currentRankValue === excludeRank && selectedSuit === excludeSuit) {
+            rankSelect.value = '';
+        }
+    }
+}
+
+// Atualiza opções das cartas comunitárias
+function updateCommunityCardOptions() {
+    const playerCards = getPlayerCards();
+    const communityCards = getCommunityCards();
+    const allUsedCards = [...playerCards, ...communityCards];
+    
+    document.querySelectorAll('.card-select').forEach(select => {
+        const currentValue = select.value;
+        
+        // Limpa opções
+        select.innerHTML = '<option value="">Nenhuma</option>';
+        
+        // Adiciona cartas disponíveis
+        pokerEngine.suits.forEach(suit => {
+            pokerEngine.ranks.forEach(rank => {
+                // Verifica se a carta já foi usada
+                const isUsed = allUsedCards.some(card => 
+                    card.rank === rank && card.suit === suit
+                );
+                
+                if (!isUsed) {
+                    const option = document.createElement('option');
+                    option.value = `${rank}${suit}`;
+                    option.textContent = `${rank}${suit}`;
+                    select.appendChild(option);
+                }
+            });
+        });
+        
+        // Restaura valor se ainda for válido
+        if (currentValue) {
+            const match = currentValue.match(/^([2-9]|10|J|Q|K|A)([♠♥♦♣])$/);
+            if (match) {
+                const rank = match[1];
+                const suit = match[2];
+                const isStillValid = !allUsedCards.some(card => 
+                    card.rank === rank && card.suit === suit
+                );
+                if (isStillValid) {
+                    select.value = currentValue;
+                } else {
+                    select.value = '';
+                }
+            }
+        }
+    });
 }
 
 // Atualiza informação de range de abertura
@@ -748,5 +957,316 @@ function calculateProbabilities() {
         calculateBtn.disabled = false;
         calculateBtn.textContent = 'Calcular Probabilidades';
     }, 100);
+}
+
+// ============ HEAD-TO-HEAD COMPARISON ============
+
+// Inicializa os selects de cartas do head-to-head
+function initializeHeadToHeadSelects() {
+    const rankSelects = document.querySelectorAll('.head-to-head-panel .card-rank');
+    const suitSelects = document.querySelectorAll('.head-to-head-panel .card-suit');
+    
+    // Inicializa selects de rank
+    rankSelects.forEach(select => {
+        const currentValue = select.value; // Preserva valor atual se houver
+        select.innerHTML = '<option value="">Valor</option>';
+        pokerEngine.ranks.forEach(rank => {
+            const option = document.createElement('option');
+            option.value = rank;
+            option.textContent = rank;
+            select.appendChild(option);
+        });
+        if (currentValue) select.value = currentValue;
+    });
+    
+    // Inicializa selects de suit
+    suitSelects.forEach(select => {
+        const currentValue = select.value; // Preserva valor atual se houver
+        select.innerHTML = '<option value="">Naipe</option>';
+        pokerEngine.suits.forEach(suit => {
+            const option = document.createElement('option');
+            option.value = suit;
+            option.textContent = suit;
+            select.appendChild(option);
+        });
+        if (currentValue) select.value = currentValue;
+    });
+}
+
+// Variável para debounce do cálculo automático
+let headToHeadCalculationTimeout = null;
+
+// Configura os event listeners do head-to-head
+function setupHeadToHeadListeners() {
+    const cardSelects = [
+        { rank: 'playerCard1Rank', suit: 'playerCard1Suit' },
+        { rank: 'playerCard2Rank', suit: 'playerCard2Suit' },
+        { rank: 'opponentCard1Rank', suit: 'opponentCard1Suit' },
+        { rank: 'opponentCard2Rank', suit: 'opponentCard2Suit' }
+    ];
+    
+    // Event listeners para as cartas do jogador e adversário
+    cardSelects.forEach(({ rank, suit }) => {
+        document.getElementById(rank).addEventListener('change', () => {
+            updateHeadToHeadCardOptions();
+            autoCalculateHeadToHead();
+        });
+        document.getElementById(suit).addEventListener('change', () => {
+            updateHeadToHeadCardOptions();
+            autoCalculateHeadToHead();
+        });
+    });
+    
+    // Event listeners para cartas comunitárias
+    for (let i = 1; i <= 5; i++) {
+        document.getElementById(`communityCard${i}Rank`).addEventListener('change', () => {
+            updateHeadToHeadCardOptions();
+            autoCalculateHeadToHead();
+        });
+        document.getElementById(`communityCard${i}Suit`).addEventListener('change', () => {
+            updateHeadToHeadCardOptions();
+            autoCalculateHeadToHead();
+        });
+    }
+}
+
+// Atualiza opções de cartas no head-to-head para evitar duplicatas
+function updateHeadToHeadCardOptions() {
+    // Obtém todas as cartas selecionadas
+    const getCardString = (rankId, suitId) => {
+        const rankEl = document.getElementById(rankId);
+        const suitEl = document.getElementById(suitId);
+        if (!rankEl || !suitEl) return null;
+        const rank = rankEl.value;
+        const suit = suitEl.value;
+        return (rank && suit) ? `${rank}${suit}` : null;
+    };
+    
+    const playerCard1Str = getCardString('playerCard1Rank', 'playerCard1Suit');
+    const playerCard2Str = getCardString('playerCard2Rank', 'playerCard2Suit');
+    const opponentCard1Str = getCardString('opponentCard1Rank', 'opponentCard1Suit');
+    const opponentCard2Str = getCardString('opponentCard2Rank', 'opponentCard2Suit');
+    
+    // Obtém cartas comunitárias
+    const communityCards = [];
+    for (let i = 1; i <= 5; i++) {
+        const cardStr = getCardString(`communityCard${i}Rank`, `communityCard${i}Suit`);
+        if (cardStr) communityCards.push(cardStr);
+    }
+    
+    const allCards = [playerCard1Str, playerCard2Str, opponentCard1Str, opponentCard2Str, ...communityCards].filter(c => c !== null);
+    
+    // Verifica duplicatas e limpa seleções duplicadas
+    const cardCounts = {};
+    allCards.forEach(card => {
+        cardCounts[card] = (cardCounts[card] || 0) + 1;
+    });
+    
+    // Se houver duplicatas, limpa a última selecionada
+    Object.keys(cardCounts).forEach(card => {
+        if (cardCounts[card] > 1) {
+            // Encontra qual select tem esta carta e limpa
+            const clearCard = (rankId, suitId, cardStr) => {
+                const rankSelect = document.getElementById(rankId);
+                const suitSelect = document.getElementById(suitId);
+                if (!rankSelect || !suitSelect) return;
+                const currentValue = `${rankSelect.value}${suitSelect.value}`;
+                if (currentValue === cardStr) {
+                    rankSelect.value = '';
+                    suitSelect.value = '';
+                }
+            };
+            
+            // Limpa em ordem de prioridade (cartas comunitárias primeiro, depois adversário)
+            for (let i = 5; i >= 1; i--) {
+                const cardStr = getCardString(`communityCard${i}Rank`, `communityCard${i}Suit`);
+                if (cardStr === card && cardCounts[card] > 1) {
+                    clearCard(`communityCard${i}Rank`, `communityCard${i}Suit`, card);
+                    break;
+                }
+            }
+            
+            if (playerCard2Str === card && cardCounts[card] > 1) clearCard('playerCard2Rank', 'playerCard2Suit', card);
+            if (opponentCard2Str === card && cardCounts[card] > 1) clearCard('opponentCard2Rank', 'opponentCard2Suit', card);
+            if (opponentCard1Str === card && cardCounts[card] > 1) clearCard('opponentCard1Rank', 'opponentCard1Suit', card);
+        }
+    });
+}
+
+// Calcula automaticamente head-to-head com debounce
+function autoCalculateHeadToHead() {
+    // Limpa timeout anterior
+    if (headToHeadCalculationTimeout) {
+        clearTimeout(headToHeadCalculationTimeout);
+    }
+    
+    // Aguarda 500ms após a última mudança antes de calcular
+    headToHeadCalculationTimeout = setTimeout(() => {
+        calculateHeadToHead(true);
+    }, 500);
+}
+
+// Atualiza opções de um select específico para evitar duplicatas
+function updateSelectOptions(rankId, suitId, allSelectedCards, ...excludeCards) {
+    const rankSelect = document.getElementById(rankId);
+    const suitSelect = document.getElementById(suitId);
+    const currentValue = `${rankSelect.value}${suitSelect.value}`;
+    
+    // Se a carta atual está na lista de excluídas (duplicata), limpa a seleção
+    if (currentValue && excludeCards.includes(currentValue)) {
+        rankSelect.value = '';
+        suitSelect.value = '';
+        return;
+    }
+    
+    // Verifica se há duplicatas entre todas as cartas selecionadas
+    const cardStrings = allSelectedCards.filter(c => c && c !== currentValue);
+    const duplicates = cardStrings.filter((item, index) => cardStrings.indexOf(item) !== index);
+    
+    // Se a carta atual é uma duplicata, limpa
+    if (duplicates.includes(currentValue)) {
+        rankSelect.value = '';
+        suitSelect.value = '';
+    }
+}
+
+// Calcula probabilidades head-to-head
+function calculateHeadToHead(isAuto = false) {
+    const resultsDiv = document.getElementById('headToHeadResults');
+    
+    // Obtém as cartas selecionadas
+    const playerCard1Rank = document.getElementById('playerCard1Rank').value;
+    const playerCard1Suit = document.getElementById('playerCard1Suit').value;
+    const playerCard2Rank = document.getElementById('playerCard2Rank').value;
+    const playerCard2Suit = document.getElementById('playerCard2Suit').value;
+    
+    const opponentCard1Rank = document.getElementById('opponentCard1Rank').value;
+    const opponentCard1Suit = document.getElementById('opponentCard1Suit').value;
+    const opponentCard2Rank = document.getElementById('opponentCard2Rank').value;
+    const opponentCard2Suit = document.getElementById('opponentCard2Suit').value;
+    
+    // Valida se todas as cartas foram selecionadas
+    if (!playerCard1Rank || !playerCard1Suit || !playerCard2Rank || !playerCard2Suit ||
+        !opponentCard1Rank || !opponentCard1Suit || !opponentCard2Rank || !opponentCard2Suit) {
+        // Se for cálculo automático, apenas esconde os resultados
+        if (isAuto) {
+            resultsDiv.style.display = 'none';
+            return;
+        }
+        alert('Por favor, selecione todas as 4 cartas (2 suas + 2 do adversário)');
+        return;
+    }
+    
+    // Obtém cartas comunitárias
+    const communityCards = [];
+    for (let i = 1; i <= 5; i++) {
+        const rank = document.getElementById(`communityCard${i}Rank`)?.value;
+        const suit = document.getElementById(`communityCard${i}Suit`)?.value;
+        if (rank && suit) {
+            communityCards.push({ rank, suit });
+        }
+    }
+    
+    // Verifica duplicatas
+    const playerCard1Str = `${playerCard1Rank}${playerCard1Suit}`;
+    const playerCard2Str = `${playerCard2Rank}${playerCard2Suit}`;
+    const opponentCard1Str = `${opponentCard1Rank}${opponentCard1Suit}`;
+    const opponentCard2Str = `${opponentCard2Rank}${opponentCard2Suit}`;
+    
+    const allCards = [playerCard1Str, playerCard2Str, opponentCard1Str, opponentCard2Str];
+    communityCards.forEach(card => {
+        allCards.push(`${card.rank}${card.suit}`);
+    });
+    
+    const uniqueCards = new Set(allCards);
+    if (uniqueCards.size !== allCards.length) {
+        // Se for cálculo automático, apenas esconde os resultados
+        if (isAuto) {
+            resultsDiv.style.display = 'none';
+            return;
+        }
+        alert('Erro: Cartas duplicadas detectadas. Por favor, selecione cartas diferentes.');
+        return;
+    }
+    
+    // Converte para objetos de carta
+    const playerCards = [
+        { rank: playerCard1Rank, suit: playerCard1Suit },
+        { rank: playerCard2Rank, suit: playerCard2Suit }
+    ];
+    const opponentCards = [
+        { rank: opponentCard1Rank, suit: opponentCard1Suit },
+        { rank: opponentCard2Rank, suit: opponentCard2Suit }
+    ];
+    
+    // Cálculo automático, não precisa de botão
+    
+    // Mostra indicador de loading
+    let loadingEl = document.getElementById('headToHeadLoading');
+    if (!loadingEl) {
+        loadingEl = document.createElement('div');
+        loadingEl.id = 'headToHeadLoading';
+        loadingEl.style.cssText = 'text-align: center; padding: 20px; color: var(--text-secondary); font-size: 1.1em;';
+        loadingEl.innerHTML = '🔄 Calculando probabilidades...';
+    }
+    loadingEl.style.display = 'block';
+    
+    resultsDiv.style.display = 'block';
+    
+    // Garante que o loading aparece antes dos resultados
+    const comparisonDiv = resultsDiv.querySelector('.results-comparison');
+    if (comparisonDiv && comparisonDiv.previousSibling !== loadingEl) {
+        resultsDiv.insertBefore(loadingEl, comparisonDiv);
+    } else if (!comparisonDiv && !loadingEl.parentNode) {
+        resultsDiv.appendChild(loadingEl);
+    }
+    
+    // Calcula em um timeout para não travar a UI
+    setTimeout(() => {
+        // Ajusta número de simulações baseado no número de cartas comunitárias
+        // Mais cartas comunitárias = menos simulações necessárias
+        let simulations = 50000;
+        if (communityCards.length >= 3) simulations = 30000;
+        if (communityCards.length >= 4) simulations = 20000;
+        if (communityCards.length === 5) simulations = 10000;
+        
+        const results = pokerEngine.calculateHeadToHead(playerCards, opponentCards, communityCards, simulations);
+        
+        // Remove loading indicator
+        const loadingEl = document.getElementById('headToHeadLoading');
+        if (loadingEl) loadingEl.remove();
+        
+        // Exibe os resultados
+        displayHeadToHeadResults(results, playerCards, opponentCards, communityCards);
+        
+        // Cálculo automático, não precisa reabilitar botão
+    }, 100);
+}
+
+// Exibe os resultados do head-to-head
+function displayHeadToHeadResults(results, playerCards, opponentCards, communityCards = []) {
+    // Atualiza cartas exibidas
+    let playerCardsText = `${playerCards[0].rank}${playerCards[0].suit} ${playerCards[1].rank}${playerCards[1].suit}`;
+    let opponentCardsText = `${opponentCards[0].rank}${opponentCards[0].suit} ${opponentCards[1].rank}${opponentCards[1].suit}`;
+    
+    // Adiciona informações sobre cartas comunitárias se existirem
+    if (communityCards.length > 0) {
+        const communityText = communityCards.map(c => `${c.rank}${c.suit}`).join(' ');
+        playerCardsText += ` | ${communityText}`;
+        opponentCardsText += ` | ${communityText}`;
+    }
+    
+    document.getElementById('playerResultCards').textContent = playerCardsText;
+    document.getElementById('opponentResultCards').textContent = opponentCardsText;
+    
+    // Atualiza probabilidades
+    document.getElementById('playerWinProb').textContent = `${results.playerWinProb.toFixed(2)}%`;
+    document.getElementById('opponentWinProb').textContent = `${results.opponentWinProb.toFixed(2)}%`;
+    document.getElementById('tieHeadToHeadProb').textContent = `${results.tieProb.toFixed(2)}%`;
+    
+    // Atualiza barras de progresso
+    document.getElementById('playerWinProgress').style.width = `${results.playerWinProb}%`;
+    document.getElementById('opponentWinProgress').style.width = `${results.opponentWinProb}%`;
+    document.getElementById('tieHeadToHeadProgress').style.width = `${results.tieProb}%`;
 }
 

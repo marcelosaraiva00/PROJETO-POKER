@@ -111,6 +111,7 @@ header p {
     grid-template-columns: 1fr 1fr;
     gap: 30px;
     margin-bottom: 30px;
+    align-items: start;
 }
 
 .setup-panel, .results-panel {
@@ -204,6 +205,23 @@ header p {
 .form-group select option {
     background: #1a5f4a;
     color: #fff;
+}
+
+/* Estilos para opções dos selects no head-to-head */
+.head-to-head-panel select option {
+    background: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+    padding: 10px;
+}
+
+.head-to-head-panel select option:hover,
+.head-to-head-panel select option:focus {
+    background: var(--accent-color) !important;
+}
+
+.head-to-head-panel select option:checked {
+    background: var(--accent-color) !important;
+    color: var(--text-primary) !important;
 }
 
 .cards-input {
@@ -648,30 +666,65 @@ header p {
 }
 
 .table-container {
-    grid-column: 1 / -1;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: fit-content;
+}
+
+.table-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+    opacity: 0.5;
+}
+
+.table-container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 255, 255, 0.25);
 }
 
 .table-container h2 {
     text-align: center;
     margin-bottom: 20px;
-    font-size: 1.8em;
+    font-size: 1.6em;
+    font-weight: 700;
+    color: var(--text-primary);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+    width: 100%;
 }
 
 .poker-table {
     position: relative;
     width: 100%;
-    max-width: 800px;
-    height: 500px;
+    max-width: 380px;
+    height: 380px;
     margin: 0 auto;
     background: 
         radial-gradient(circle at center, #1a472a 0%, #0f2818 100%),
         linear-gradient(135deg, #1a472a 0%, #0f2818 100%);
     border-radius: 50%;
-    border: 20px solid #654321;
+    border: 12px solid #654321;
     box-shadow: 
-        0 20px 60px rgba(0, 0, 0, 0.6),
-        inset 0 0 150px rgba(0, 0, 0, 0.4),
-        0 0 0 5px rgba(101, 67, 33, 0.3);
+        0 12px 40px rgba(0, 0, 0, 0.6),
+        inset 0 0 100px rgba(0, 0, 0, 0.4),
+        0 0 0 3px rgba(101, 67, 33, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -693,16 +746,16 @@ header p {
 
 .seat {
     position: absolute;
-    width: 80px;
-    height: 80px;
+    width: 55px;
+    height: 55px;
     background: linear-gradient(135deg, rgba(139, 69, 19, 0.9) 0%, rgba(101, 67, 33, 0.9) 100%);
-    border: 3px solid rgba(255, 255, 255, 0.2);
+    border: 2.5px solid rgba(255, 255, 255, 0.2);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 1.1em;
+    font-size: 0.85em;
     cursor: pointer;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
@@ -833,13 +886,486 @@ header p {
     }
     
     .poker-table {
+        max-width: 100%;
         height: 400px;
     }
     
     .seat {
         width: 60px;
         height: 60px;
-        font-size: 1em;
+        font-size: 0.9em;
+    }
+}
+
+/* ============ HEAD-TO-HEAD PANEL ============ */
+.head-to-head-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+    margin-top: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.head-to-head-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--warning-color), transparent);
+    opacity: 0.5;
+}
+
+.head-to-head-panel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.head-to-head-panel h2 {
+    margin-bottom: 10px;
+    font-size: 1.75em;
+    font-weight: 700;
+    color: var(--text-primary);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.head-to-head-panel h2::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(180deg, var(--warning-color), var(--accent-color));
+    border-radius: 2px;
+}
+
+.panel-description {
+    color: var(--text-secondary);
+    font-size: 0.95em;
+    margin-bottom: 25px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    border-left: 3px solid var(--warning-color);
+}
+
+.head-to-head-container {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 30px;
+    align-items: start;
+    margin-bottom: 25px;
+}
+
+.player-section, .opponent-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 25px;
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.player-section:hover, .opponent-section:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.player-section h3, .opponent-section h3 {
+    margin-bottom: 20px;
+    font-size: 1.3em;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.player-section h3 {
+    color: var(--success-color);
+}
+
+.opponent-section h3 {
+    color: var(--danger-color);
+}
+
+.card-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.card-select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-select-group label {
+    font-weight: 600;
+    font-size: 0.9em;
+    color: var(--text-secondary);
+}
+
+.card-select-group .card-rank,
+.card-select-group .card-suit {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--glass-border);
+    border-radius: 10px;
+    background: rgba(26, 31, 46, 0.95);
+    color: var(--text-primary);
+    font-size: 1em;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+.card-select-group .card-rank option,
+.card-select-group .card-suit option {
+    background: var(--primary-color) !important;
+    color: var(--text-primary) !important;
+    padding: 10px;
+}
+
+.card-select-group .card-rank option:hover,
+.card-select-group .card-suit option:hover {
+    background: var(--accent-color) !important;
+}
+
+.card-select-group .card-rank option:checked,
+.card-select-group .card-suit option:checked {
+    background: var(--accent-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.card-select-group .card-rank:hover,
+.card-select-group .card-suit:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.card-select-group .card-rank:focus,
+.card-select-group .card-suit:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5em;
+    font-weight: 800;
+    color: var(--warning-color);
+    text-shadow: 0 4px 15px rgba(245, 158, 11, 0.5);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.15) 100%);
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    border: 3px solid var(--warning-color);
+    box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
+}
+
+.btn-calculate {
+    width: 100%;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-top: 10px;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-calculate::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-calculate:hover::before {
+    left: 100%;
+}
+
+.btn-calculate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+    background: linear-gradient(135deg, #d97706 0%, var(--warning-color) 100%);
+}
+
+.btn-calculate:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+}
+
+.btn-calculate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Seção de cartas comunitárias no head-to-head */
+.community-cards-section {
+    margin-top: 30px;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.community-cards-section h3 {
+    margin-bottom: 10px;
+    font-size: 1.2em;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.section-description {
+    color: var(--text-secondary);
+    font-size: 0.9em;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.community-cards-input {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.community-card-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.community-card-group label {
+    font-weight: 600;
+    font-size: 0.85em;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.head-to-head-results {
+    margin-top: 30px;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: visible;
+    position: relative;
+    z-index: 1;
+}
+
+.results-comparison {
+    display: grid;
+    grid-template-columns: 1fr 120px 1fr;
+    grid-template-rows: auto;
+    gap: 20px;
+    align-items: start;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+.result-box {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 15px;
+    padding: 25px;
+    border: 2px solid;
+    transition: all 0.3s ease;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.player-result {
+    border-color: var(--success-color);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%);
+    position: relative;
+    z-index: 2;
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.opponent-result {
+    border-color: var(--danger-color);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.1) 100%);
+    position: relative;
+    z-index: 2;
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.tie-result {
+    border-color: var(--warning-color);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%);
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: center;
+    position: relative;
+    z-index: 3;
+    min-height: auto;
+    padding: 20px;
+    width: 100%;
+    max-width: 120px;
+}
+
+.result-box h4 {
+    margin-bottom: 15px;
+    font-size: 1.2em;
+    font-weight: 700;
+}
+
+.player-result h4 {
+    color: var(--success-color);
+}
+
+.opponent-result h4 {
+    color: var(--danger-color);
+}
+
+.tie-result h4 {
+    color: var(--warning-color);
+}
+
+.result-cards {
+    font-size: 1.8em;
+    font-weight: 700;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    letter-spacing: 0.05em;
+}
+
+.result-probability {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.result-probability .prob-label {
+    font-size: 0.9em;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.result-probability .prob-value {
+    font-size: 2em;
+    font-weight: 800;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.player-result .prob-value {
+    color: var(--success-color);
+}
+
+.opponent-result .prob-value {
+    color: var(--danger-color);
+}
+
+.tie-result .prob-value {
+    color: var(--warning-color);
+    font-size: 1.5em;
+}
+
+.progress-bar-small {
+    width: 100%;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.player-result .progress-bar-fill {
+    background: linear-gradient(90deg, var(--success-color), #34d399);
+}
+
+.opponent-result .progress-bar-fill {
+    background: linear-gradient(90deg, var(--danger-color), #f87171);
+}
+
+.tie-result .progress-bar-fill {
+    background: linear-gradient(90deg, var(--warning-color), #fbbf24);
+}
+
+@media (max-width: 1024px) {
+    .head-to-head-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .vs-divider {
+        transform: rotate(90deg);
+        width: 60px;
+        height: 60px;
+        font-size: 2em;
+        margin: 0 auto;
+    }
+    
+    .results-comparison {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        gap: 20px;
+    }
+    
+    .player-result {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    
+    .tie-result {
+        grid-column: 1;
+        grid-row: 2;
+        max-width: 100%;
+        justify-self: center;
+    }
+    
+    .opponent-result {
+        grid-column: 1;
+        grid-row: 3;
     }
 }
 
@@ -856,6 +1382,24 @@ header p {
         width: 50px;
         height: 50px;
         font-size: 0.9em;
+    }
+    
+    .head-to-head-panel {
+        padding: 20px;
+    }
+    
+    .head-to-head-container {
+        gap: 15px;
+    }
+    
+    .player-section, .opponent-section {
+        padding: 20px;
+    }
+    
+    .vs-divider {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5em;
     }
 }
 

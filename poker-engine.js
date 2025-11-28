@@ -314,5 +314,96 @@ class PokerEngine {
             bestHand: bestHandName || 'Aguardando cartas...'
         };
     }
+
+    // Calcula probabilidades head-to-head entre duas mãos específicas
+    calculateHeadToHead(playerCards, opponentCards, communityCards = [], simulations = 50000) {
+        if (playerCards.length !== 2 || opponentCards.length !== 2) {
+            return { 
+                playerWinProb: 0, 
+                opponentWinProb: 0, 
+                tieProb: 0,
+                playerBestHand: null,
+                opponentBestHand: null
+            };
+        }
+
+        // Verifica se há cartas duplicadas
+        const allKnownCards = [...playerCards, ...opponentCards, ...communityCards];
+        const cardStrings = allKnownCards.map(c => `${c.rank}${c.suit}`);
+        const uniqueCards = new Set(cardStrings);
+        if (cardStrings.length !== uniqueCards.size) {
+            return { 
+                playerWinProb: 0, 
+                opponentWinProb: 0, 
+                tieProb: 0,
+                playerBestHand: null,
+                opponentBestHand: null,
+                error: 'Cartas duplicadas detectadas'
+            };
+        }
+
+        // Cria baralho e remove cartas conhecidas
+        const fullDeck = this.createDeck();
+        const knownCards = [...playerCards, ...opponentCards, ...communityCards];
+        const remainingDeck = this.removeKnownCards(fullDeck, knownCards);
+
+        let playerWins = 0;
+        let opponentWins = 0;
+        let ties = 0;
+        let playerBestHandName = null;
+        let opponentBestHandName = null;
+
+        // Simula diferentes distribuições de cartas comunitárias
+        for (let i = 0; i < simulations; i++) {
+            // Embaralha o baralho restante
+            const shuffledDeck = this.shuffleDeck(remainingDeck);
+            
+            // Completa as cartas comunitárias até 5
+            let finalCommunity = [...communityCards];
+            let deckIndex = 0;
+            while (finalCommunity.length < 5 && deckIndex < shuffledDeck.length) {
+                finalCommunity.push(shuffledDeck[deckIndex]);
+                deckIndex++;
+            }
+
+            // Avalia a mão do jogador
+            const playerHand = this.evaluateHand([...playerCards, ...finalCommunity]);
+            
+            // Avalia a mão do adversário
+            const opponentHand = this.evaluateHand([...opponentCards, ...finalCommunity]);
+
+            if (!playerHand || !opponentHand) continue;
+
+            // Compara as mãos
+            const comparison = this.compareHands(playerHand, opponentHand);
+
+            if (comparison > 0) {
+                // Jogador vence
+                playerWins++;
+            } else if (comparison < 0) {
+                // Adversário vence
+                opponentWins++;
+            } else {
+                // Empate
+                ties++;
+            }
+
+            // Mantém registro da melhor mão de cada um
+            if (!playerBestHandName || playerHand.rank > this.handRankings[playerBestHandName]) {
+                playerBestHandName = playerHand.name;
+            }
+            if (!opponentBestHandName || opponentHand.rank > this.handRankings[opponentBestHandName]) {
+                opponentBestHandName = opponentHand.name;
+            }
+        }
+
+        return {
+            playerWinProb: (playerWins / simulations) * 100,
+            opponentWinProb: (opponentWins / simulations) * 100,
+            tieProb: (ties / simulations) * 100,
+            playerBestHand: playerBestHandName || 'Aguardando...',
+            opponentBestHand: opponentBestHandName || 'Aguardando...'
+        };
+    }
 }
 

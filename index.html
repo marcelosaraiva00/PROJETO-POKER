@@ -213,6 +213,154 @@
                     <div class="progress-bar" id="winProgressBar"></div>
                 </div>
             </div>
+
+            <!-- Comparador Head-to-Head -->
+            <div class="head-to-head-panel">
+                <h2>Comparador de Mãos (Head-to-Head)</h2>
+                <p class="panel-description">Compare suas cartas com as cartas de um adversário e veja as probabilidades de cada um vencer</p>
+                
+                <div class="head-to-head-container">
+                    <div class="player-section">
+                        <h3>Suas Cartas</h3>
+                        <div class="card-input-group">
+                            <div class="card-select-group">
+                                <label>1ª Carta</label>
+                                <select id="playerCard1Rank" class="card-rank">
+                                    <option value="">Valor</option>
+                                </select>
+                                <select id="playerCard1Suit" class="card-suit">
+                                    <option value="">Naipe</option>
+                                </select>
+                            </div>
+                            <div class="card-select-group">
+                                <label>2ª Carta</label>
+                                <select id="playerCard2Rank" class="card-rank">
+                                    <option value="">Valor</option>
+                                </select>
+                                <select id="playerCard2Suit" class="card-suit">
+                                    <option value="">Naipe</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vs-divider">VS</div>
+
+                    <div class="opponent-section">
+                        <h3>Cartas do Adversário</h3>
+                        <div class="card-input-group">
+                            <div class="card-select-group">
+                                <label>1ª Carta</label>
+                                <select id="opponentCard1Rank" class="card-rank">
+                                    <option value="">Valor</option>
+                                </select>
+                                <select id="opponentCard1Suit" class="card-suit">
+                                    <option value="">Naipe</option>
+                                </select>
+                            </div>
+                            <div class="card-select-group">
+                                <label>2ª Carta</label>
+                                <select id="opponentCard2Rank" class="card-rank">
+                                    <option value="">Valor</option>
+                                </select>
+                                <select id="opponentCard2Suit" class="card-suit">
+                                    <option value="">Naipe</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="community-cards-section">
+                    <h3>Cartas Comunitárias (Opcional)</h3>
+                    <p class="section-description">Adicione as cartas do flop, turn e river para cálculos mais precisos</p>
+                    <div class="community-cards-input">
+                        <div class="community-card-group">
+                            <label>Flop 1</label>
+                            <select id="communityCard1Rank" class="card-rank">
+                                <option value="">Valor</option>
+                            </select>
+                            <select id="communityCard1Suit" class="card-suit">
+                                <option value="">Naipe</option>
+                            </select>
+                        </div>
+                        <div class="community-card-group">
+                            <label>Flop 2</label>
+                            <select id="communityCard2Rank" class="card-rank">
+                                <option value="">Valor</option>
+                            </select>
+                            <select id="communityCard2Suit" class="card-suit">
+                                <option value="">Naipe</option>
+                            </select>
+                        </div>
+                        <div class="community-card-group">
+                            <label>Flop 3</label>
+                            <select id="communityCard3Rank" class="card-rank">
+                                <option value="">Valor</option>
+                            </select>
+                            <select id="communityCard3Suit" class="card-suit">
+                                <option value="">Naipe</option>
+                            </select>
+                        </div>
+                        <div class="community-card-group">
+                            <label>Turn</label>
+                            <select id="communityCard4Rank" class="card-rank">
+                                <option value="">Valor</option>
+                            </select>
+                            <select id="communityCard4Suit" class="card-suit">
+                                <option value="">Naipe</option>
+                            </select>
+                        </div>
+                        <div class="community-card-group">
+                            <label>River</label>
+                            <select id="communityCard5Rank" class="card-rank">
+                                <option value="">Valor</option>
+                            </select>
+                            <select id="communityCard5Suit" class="card-suit">
+                                <option value="">Naipe</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="head-to-head-results" id="headToHeadResults" style="display: none;">
+                    <div class="results-comparison">
+                        <div class="result-box player-result">
+                            <h4>Você</h4>
+                            <div class="result-cards" id="playerResultCards"></div>
+                            <div class="result-probability">
+                                <span class="prob-label">Vitória:</span>
+                                <span class="prob-value" id="playerWinProb">0%</span>
+                            </div>
+                            <div class="progress-bar-small">
+                                <div class="progress-bar-fill" id="playerWinProgress"></div>
+                            </div>
+                        </div>
+
+                        <div class="result-box tie-result">
+                            <h4>Empate</h4>
+                            <div class="result-probability">
+                                <span class="prob-value" id="tieHeadToHeadProb">0%</span>
+                            </div>
+                            <div class="progress-bar-small">
+                                <div class="progress-bar-fill" id="tieHeadToHeadProgress"></div>
+                            </div>
+                        </div>
+
+                        <div class="result-box opponent-result">
+                            <h4>Adversário</h4>
+                            <div class="result-cards" id="opponentResultCards"></div>
+                            <div class="result-probability">
+                                <span class="prob-label">Vitória:</span>
+                                <span class="prob-value" id="opponentWinProb">0%</span>
+                            </div>
+                            <div class="progress-bar-small">
+                                <div class="progress-bar-fill" id="opponentWinProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
