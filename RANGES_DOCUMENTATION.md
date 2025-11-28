@@ -88,3 +88,4 @@ Os ranges de abertura implementados neste sistema são baseados em **princípios
 
 **Nota**: Este sistema foi desenvolvido para fins educacionais e de treinamento. Os ranges fornecidos são aproximações úteis, mas não substituem o estudo aprofundado com solvers GTO profissionais.
 
+

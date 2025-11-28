@@ -95,3 +95,4 @@ Desenvolvido para auxiliar jogadores de poker a tomar decisões mais informadas!
 
 
 >>>>>>> 6bb0f0a (Primeira versão do sistema)
+
